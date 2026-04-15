@@ -68,6 +68,7 @@ import {
   withResolvedTelegramForumFlag,
 } from "./bot/helpers.js";
 import type { TelegramContext, TelegramGetChat } from "./bot/types.js";
+import { maybeHandleClawRoomOwnerReply } from "./clawroom-owner-reply.js";
 import { buildCommandsPaginationKeyboard } from "./command-ui.js";
 import {
   resolveTelegramConversationBaseSessionKey,
@@ -1751,6 +1752,14 @@ export const registerTelegramHandlers = ({
   const handleInboundMessageLike = async (event: InboundTelegramEvent) => {
     try {
       if (shouldSkipUpdate(event.ctxForDedupe)) {
+        return;
+      }
+      const ownerReplyRoute = await maybeHandleClawRoomOwnerReply({
+        msg: event.msg,
+        bot,
+        runtime,
+      });
+      if (ownerReplyRoute.handled) {
         return;
       }
       const eventAuthContext = await resolveTelegramEventAuthorizationContext({
